@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta do projeto */
+  --color-primary: #1c31a6;        /* azul royal: ações principais, links */
+  --color-primary-dark: #18358c;   /* azul marinho: header, sidebar, estados ativos */
+  --color-secondary: #1eb560;      /* verde: destaque, sucesso */
+  --color-secondary-soft: #a5e1bf; /* verde menta: fundos de destaque, badges */
+  --color-surface: #c9e7f2;        /* azul claro: fundo da página, áreas suaves */
+
+  /* Derivadas da paleta (contraste e estados) */
+  --color-ink: #0b1640;            /* texto principal, escuro com tom azulado */
+  --color-secondary-dark: #137a3b; /* verde para texto e botões com texto branco */
+  --color-danger: #c62828;         /* erros e ações destrutivas */
+}
+
+@layer base {
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
