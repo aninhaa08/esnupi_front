@@ -2,8 +2,8 @@
 
 @theme {
   /* Paleta do projeto */
-  --color-primary: #1c31a6;        /* azul royal: ações principais, links */
-  --color-primary-dark: #18358c;   /* azul marinho: header, sidebar, estados ativos */
+  --color-primary: #137a3b;        /* verde escuro: ações principais, links (contraste com texto branco) */
+  --color-primary-dark: #0f5f2e;   /* verde mais escuro: header, sidebar, estados ativos */
   --color-secondary: #1eb560;      /* verde: destaque, sucesso */
   --color-secondary-soft: #a5e1bf; /* verde menta: fundos de destaque, badges */
   --color-surface: #c9e7f2;        /* azul claro: fundo da página, áreas suaves */
