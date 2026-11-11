@@ -1,0 +1,43 @@
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import type { WeightEntry } from '../types';
+import { formatWeightKg, parseWeightKg } from '../lib/utils';
+import EmptyState from './EmptyState';
+
+interface WeightChartProps {
+  data: WeightEntry[];
+}
+
+const WeightChart = ({ data }: WeightChartProps) => {
+  const chartData = data
+    .map((entry) => ({
+      time: new Date(entry.measurement_date).getTime(),
+      label: new Date(entry.measurement_date).toLocaleDateString('pt-BR'),
+      weight: parseWeightKg(entry.weight_kg),
+    }))
+    .sort((a, b) => a.time - b.time);
+
+  if (chartData.length === 0) {
+    return <EmptyState title="Nenhuma medição de peso" description="Registre o peso para acompanhar a evolução." />;
+  }
+
+  return (
+    <div className="h-72 w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#c9e7f2" />
+          <XAxis dataKey="label" stroke="#0b1640" />
+          <YAxis
+            stroke="#0b1640"
+            domain={['auto', 'auto']}
+            tickFormatter={(value: number) => `${value.toFixed(1).replace('.', ',')} kg`}
+            width={72}
+          />
+          <Tooltip formatter={(value) => `${formatWeightKg(Number(value))} kg`} />
+          <Line type="linear" dataKey="weight" stroke="#1c31a6" strokeWidth={2} dot={{ r: 4, fill: '#1eb560' }} />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+};
+
+export default WeightChart;

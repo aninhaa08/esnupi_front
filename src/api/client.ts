@@ -16,5 +16,6 @@ export async function api<T>(
     headers: { 'Content-Type': 'application/json', ...options.headers },
   })
   if (!res.ok) throw new ApiError(res.status, `Erro ${res.status}`)
+  if (res.status === 204) return undefined as T
   return res.json() as Promise<T>
 }
