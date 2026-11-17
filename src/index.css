@@ -12,6 +12,12 @@
   --color-ink: #0b1640;            /* texto principal, escuro com tom azulado */
   --color-secondary-dark: #137a3b; /* verde para texto e botões com texto branco */
   --color-danger: #c62828;         /* erros e ações destrutivas */
+
+  /* Layout do app (Figma) */
+  --color-accent: #1c31a6;         /* azul: números, indicadores e ações secundárias de destaque */
+  --color-accent-soft: #e8ecfb;    /* azul bem claro: fundos de cards informativos */
+  --color-canvas: #f6f8fb;         /* fundo da área logada */
+  --color-muted: #5b6478;          /* texto secundário (contraste AA sobre branco e canvas) */
 }
 
 @layer base {
