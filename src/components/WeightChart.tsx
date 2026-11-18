@@ -1,6 +1,7 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { WeightEntry } from '../types';
 import { formatWeightKg, parseWeightKg } from '../lib/utils';
+import { formatDate, parseIsoDate } from '../lib/dates';
 import EmptyState from './EmptyState';
 
 interface WeightChartProps {
@@ -10,8 +11,9 @@ interface WeightChartProps {
 const WeightChart = ({ data }: WeightChartProps) => {
   const chartData = data
     .map((entry) => ({
-      time: new Date(entry.measurement_date).getTime(),
-      label: new Date(entry.measurement_date).toLocaleDateString('pt-BR'),
+      // measurement_date é só data ("2026-11-01"): lê como data local, sem cair no dia anterior.
+      time: parseIsoDate(entry.measurement_date).getTime(),
+      label: formatDate(entry.measurement_date),
       weight: parseWeightKg(entry.weight_kg),
     }))
     .sort((a, b) => a.time - b.time);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UpcomingEvent } from '../types'
-import { daysUntil, formatPetAge, parseIsoDate } from './dates'
+import { daysUntil, formatDate, formatPetAge, parseIsoDate } from './dates'
 import { describeDueDate, getUrgency } from './upcoming'
 
 const today = new Date(2026, 10, 17, 15, 30) // 17/11/2026, à tarde
@@ -18,6 +18,11 @@ describe('datas', () => {
   it('lê data ISO como data local, sem voltar um dia', () => {
     const date = parseIsoDate('2026-11-20')
     expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 10, 20])
+  })
+
+  it('formata data ISO sem voltar um dia (usado no gráfico de peso)', () => {
+    expect(formatDate('2026-10-01')).toBe('01/10/2026')
+    expect(formatDate('2026-11-01')).toBe('01/11/2026')
   })
 
   it('conta dias até a data ignorando a hora atual', () => {
