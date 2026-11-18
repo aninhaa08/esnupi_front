@@ -4,6 +4,7 @@ import { AppDataContext } from '../context/AppDataContext'
 import type { AppDataContextValue } from '../context/AppDataContext'
 import { useFetch } from '../hooks/useFetch'
 import { selectedPetStore } from '../lib/selectedPetStore'
+import { UPCOMING_PATH } from '../lib/upcoming'
 import type { Breed, Pet, Species, UpcomingEvent } from '../types'
 import AlertsPanel from './AlertsPanel'
 import Sidebar from './Sidebar'
@@ -18,7 +19,7 @@ const AppLayout = () => {
   const petsQuery = useFetch<Pet[]>('/pets')
   const speciesQuery = useFetch<Species[]>('/species')
   const breedsQuery = useFetch<Breed[]>('/breeds')
-  const upcomingQuery = useFetch<UpcomingEvent[]>('/upcoming')
+  const upcomingQuery = useFetch<UpcomingEvent[]>(UPCOMING_PATH)
 
   const petMatch = useMatch('/pets/:petId/*')
   const routePetId = petMatch && /^\d+$/.test(petMatch.params.petId ?? '') ? Number(petMatch.params.petId) : null

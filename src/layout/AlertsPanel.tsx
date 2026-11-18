@@ -44,7 +44,7 @@ const AlertsPanel = () => {
       ) : (
         <ul className="space-y-2">
           {alerts.map((event) => (
-            <li key={`${event.kind}-${event.record_id}`}>
+            <li key={`${event.type}-${event.record_id}`}>
               <UpcomingEventItem event={event} variant="card" showPetName={showPetName} />
             </li>
           ))}

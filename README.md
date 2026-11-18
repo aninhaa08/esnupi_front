@@ -142,24 +142,20 @@ Todas as rotas, exceto login e registro, exigem sessão (`ProtectedRoute`).
 
 ### Contrato da API usado pelo front
 
-Proposta do front, a confirmar com o back (os tipos ficam em `src/types/index.ts`):
+Espelha as rotas do `esnupi_back` (a fonte da verdade é o README dele). Os tipos ficam em `src/types/index.ts`.
 
-| Método e caminho | Uso |
+| Método e caminho | Uso no front |
 |---|---|
 | `POST /api/auth/register`, `POST /api/auth/login` | Respondem `{ access_token, user }` |
-| `GET /api/auth/me` | Usuário do token |
-| `GET /api/species`, `GET /api/breeds` | Catálogos (raça traz `species_id`) |
-| `GET/POST /api/pets`, `PUT/DELETE /api/pets/:id` | CRUD de pets |
-| `GET /api/upcoming` | Próximos compromissos de todos os pets, incluindo vencidos: `{ kind, record_id, pet_id, pet_name, title, due_date, provider_name }` |
+| `GET /api/auth/me` | Usuário do token (o token vale 60 min; depois o app volta ao login) |
+| `GET /api/species`, `GET /api/breeds` | Catálogos públicos (raça traz `species_id`) |
+| `GET /api/vaccines?species_id=`, `GET /api/medications` | Opções das abas de vacinas e medicamentos |
+| `GET /api/service-providers` | Prestadores para os selects (exige login) |
+| `GET/POST /api/pets`, `PUT/DELETE /api/pets/:id` | CRUD de pets (o pet traz `breed_name`) |
+| `/api/pets/:id/vaccines`, `/medications`, `/vet-visits`, `/grooming`, `/diets`, `/weights` | Abas do detalhe do pet (`GET`/`POST` na coleção; `PUT`/`DELETE` em `/:record_id`) |
+| `GET /api/appointments/upcoming?days=60&include_overdue=true` | Dashboard e alertas: `{ type, title, date, pet_id, pet_name, record_id }` |
 
-### Tipos espelham o backend
-
-As interfaces em `src/types/` devem acompanhar os models do `esnupi_back`. **Quando uma coluna mudar no backend, atualize o tipo aqui no mesmo ciclo de trabalho.**
-
-Duas armadilhas conhecidas:
-
-- **Datas** chegam como `string` ISO (`"2021-05-30"`), nunca como `Date`. Converta só na hora de exibir ou calcular.
-- **Valores `Numeric` (como `weight_kg`)** chegam como **string** (`"12.50"`), porque o `jsonify` do Flask serializa `Decimal` assim. Use `Number(valor)` para calcular ou plotar.
+O teste `src/pages/pet-detail/PetTabPanel.test.tsx` fixa os caminhos das abas: se uma rota mudar no back, atualize os dois juntos.
 
 ## Estilo e tema
 

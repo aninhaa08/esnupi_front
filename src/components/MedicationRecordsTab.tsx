@@ -29,7 +29,7 @@ const MedicationRecordsTab = ({
   medications,
   onChanged,
 }: MedicationRecordsTabProps) => {
-  const path = `/pets/${petId}/medication-records`;
+  const path = `/pets/${petId}/medications`;
 
   const tabFields = fields.map((field) =>
     field.name === 'medication_id' ? { ...field, options: medications } : field,
@@ -58,7 +58,7 @@ const MedicationRecordsTab = ({
       isLoading={isLoading}
       loadError={loadError}
       fields={tabFields}
-      getTitle={(record) => labelFor(medications, record.medication_id)}
+      getTitle={(record) => record.medication_name ?? labelFor(medications, record.medication_id)}
       getSubtitle={(record) =>
         `${record.dosage} · administrado em ${record.administration_date}${record.next_dose_date ? ` · próxima dose ${record.next_dose_date}` : ''}`
       }

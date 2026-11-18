@@ -82,6 +82,7 @@ describe('PetForm', () => {
       id: 1,
       user_id: 1,
       breed_id: 11,
+      breed_name: 'Beagle',
       name: 'Bolt',
       birth_date: '2022-01-15',
       gender: 'M',

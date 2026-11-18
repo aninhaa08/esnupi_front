@@ -12,10 +12,12 @@ interface UpcomingEventItemProps {
 }
 
 const UpcomingEventItem = ({ event, variant = 'row', showPetName = false }: UpcomingEventItemProps) => {
-  const meta = kindMeta[event.kind]
+  const meta = kindMeta[event.type]
   const urgency = getUrgency(event)
   const to = petTabPath(event.pet_id, meta.tab)
-  const subtitle = [showPetName ? event.pet_name : null, meta.label, event.provider_name].filter(Boolean).join(' · ')
+  // Em banho e tosa o título já é o tipo de serviço; não repete "Banho e tosa".
+  const kindLabel = event.title.toLowerCase() === meta.label.toLowerCase() ? null : meta.label
+  const subtitle = [showPetName ? event.pet_name : null, kindLabel].filter(Boolean).join(' · ')
 
   if (variant === 'card') {
     const cardColors = urgency === 'overdue' ? 'border-rose-200 bg-rose-50/70' : meta.card

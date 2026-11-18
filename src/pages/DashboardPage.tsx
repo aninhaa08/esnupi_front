@@ -90,7 +90,7 @@ const DashboardPage = () => {
     return (
       <ul className="divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
         {events.map((event) => (
-          <li key={`${event.kind}-${event.record_id}`}>
+          <li key={`${event.type}-${event.record_id}`}>
             <UpcomingEventItem event={event} />
           </li>
         ))}

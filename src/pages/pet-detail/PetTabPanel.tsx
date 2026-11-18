@@ -49,9 +49,17 @@ const useRecords = <T,>(path: string) => {
   return { records: query.data ?? [], isLoading: query.loading && !query.data, loadError: loadErrorMessage(query.error), onChanged }
 }
 
+/** Vacinas da espécie do pet mais as gerais; sem a espécie ainda carregada, espera para não listar todas. */
+const useVaccinesForPet = (petId: number) => {
+  const { pets, breeds } = useAppData()
+  const breedId = pets.find((pet) => pet.id === petId)?.breed_id
+  const speciesId = breeds.find((breed) => breed.id === breedId)?.species_id
+  return useFetch<Vaccine[]>(speciesId === undefined ? null : `/vaccines?species_id=${speciesId}`)
+}
+
 const VaccinesPanel = ({ petId }: PanelProps) => {
-  const records = useRecords<VaccineRecord>(`/pets/${petId}/vaccine-records`)
-  const vaccines = useFetch<Vaccine[]>('/vaccines')
+  const records = useRecords<VaccineRecord>(`/pets/${petId}/vaccines`)
+  const vaccines = useVaccinesForPet(petId)
   const providers = useFetch<ServiceProvider[]>('/service-providers')
   return (
     <VaccineRecordsTab
@@ -64,7 +72,7 @@ const VaccinesPanel = ({ petId }: PanelProps) => {
 }
 
 const MedicationsPanel = ({ petId }: PanelProps) => {
-  const records = useRecords<MedicationRecord>(`/pets/${petId}/medication-records`)
+  const records = useRecords<MedicationRecord>(`/pets/${petId}/medications`)
   const medications = useFetch<Medication[]>('/medications')
   return <MedicationRecordsTab petId={petId} {...records} medications={toOptions(medications.data)} />
 }
@@ -76,7 +84,7 @@ const VetVisitsPanel = ({ petId }: PanelProps) => {
 }
 
 const GroomingPanel = ({ petId }: PanelProps) => {
-  const records = useRecords<GroomingRecord>(`/pets/${petId}/grooming-records`)
+  const records = useRecords<GroomingRecord>(`/pets/${petId}/grooming`)
   const providers = useFetch<ServiceProvider[]>('/service-providers')
   return <GroomingRecordsTab petId={petId} {...records} providers={toOptions(providers.data)} />
 }
@@ -87,7 +95,7 @@ const DietPanel = ({ petId }: PanelProps) => {
 }
 
 const WeightPanel = ({ petId }: PanelProps) => {
-  const { data, loading, error, refetch } = useFetch<WeightEntry[]>(`/pets/${petId}/weight-history`)
+  const { data, loading, error, refetch } = useFetch<WeightEntry[]>(`/pets/${petId}/weights`)
   if (loading && !data) {
     return (
       <div className="flex justify-center py-8">

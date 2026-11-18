@@ -6,13 +6,12 @@ import { describeDueDate, getUrgency } from './upcoming'
 const today = new Date(2026, 10, 17, 15, 30) // 17/11/2026, à tarde
 
 const event = (due_date: string): UpcomingEvent => ({
-  kind: 'vaccine',
+  type: 'vaccine',
   record_id: 1,
   pet_id: 1,
   pet_name: 'Thor',
   title: 'V10',
-  due_date,
-  provider_name: null,
+  date: due_date,
 })
 
 describe('datas', () => {

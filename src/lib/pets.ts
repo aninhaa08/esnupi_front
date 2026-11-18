@@ -6,12 +6,12 @@ export const genderLabel = { M: 'Macho', F: 'Fêmea' } as const
 export function describeBreed(pet: Pet, breeds: Breed[], species: Species[]) {
   const breed = breeds.find((item) => item.id === pet.breed_id)
   const speciesName = breed ? species.find((item) => item.id === breed.species_id)?.name : undefined
-  return { breedName: breed?.name ?? null, speciesName: speciesName ?? null }
+  return { breedName: breed?.name ?? pet.breed_name, speciesName: speciesName ?? null }
 }
 
 /** "Golden Retriever · 3 anos" (omite o que não houver). */
 export function petSubtitle(pet: Pet, breeds: Breed[]): string {
-  const breedName = breeds.find((item) => item.id === pet.breed_id)?.name
+  const breedName = breeds.find((item) => item.id === pet.breed_id)?.name ?? pet.breed_name
   return [breedName, formatPetAge(pet.birth_date)].filter(Boolean).join(' · ')
 }
 

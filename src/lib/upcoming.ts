@@ -5,11 +5,20 @@ import { daysUntil, formatShortDate } from './dates'
 
 export type UrgencyStatus = 'overdue' | 'today' | 'soon' | 'later'
 
+/** Dias à frente buscados no back (o back aceita de 1 a 365). */
+export const UPCOMING_DAYS = 60
+
+/**
+ * Próximos compromissos de todos os pets. Com include_overdue=true o back também
+ * devolve os vencidos dos últimos 30 dias.
+ */
+export const UPCOMING_PATH = `/appointments/upcoming?days=${UPCOMING_DAYS}&include_overdue=true`
+
 /** Janela, em dias, para um compromisso virar alerta urgente. */
 export const URGENT_WINDOW_DAYS = 7
 
 export function getUrgency(event: UpcomingEvent, today?: Date): UrgencyStatus {
-  const days = daysUntil(event.due_date, today)
+  const days = daysUntil(event.date, today)
   if (days < 0) return 'overdue'
   if (days === 0) return 'today'
   if (days <= URGENT_WINDOW_DAYS) return 'soon'
@@ -20,16 +29,16 @@ export const isUrgent = (event: UpcomingEvent, today?: Date) => getUrgency(event
 
 /** "Atrasado há 3 dias", "Hoje", "Amanhã", "Em 5 dias" ou "Qui, 28/09". */
 export function describeDueDate(event: UpcomingEvent, today?: Date): string {
-  const days = daysUntil(event.due_date, today)
+  const days = daysUntil(event.date, today)
   if (days < 0) return days === -1 ? 'Atrasado há 1 dia' : `Atrasado há ${-days} dias`
   if (days === 0) return 'Hoje'
   if (days === 1) return 'Amanhã'
   if (days <= URGENT_WINDOW_DAYS) return `Em ${days} dias`
-  return formatShortDate(event.due_date)
+  return formatShortDate(event.date)
 }
 
 export const sortByDueDate = (events: UpcomingEvent[]) =>
-  [...events].sort((a, b) => a.due_date.localeCompare(b.due_date))
+  [...events].sort((a, b) => a.date.localeCompare(b.date))
 
 interface KindMeta {
   label: string

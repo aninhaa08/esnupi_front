@@ -29,7 +29,7 @@ const GroomingRecordsTab = ({
   providers,
   onChanged,
 }: GroomingRecordsTabProps) => {
-  const path = `/pets/${petId}/grooming-records`;
+  const path = `/pets/${petId}/grooming`;
 
   const tabFields = fields.map((field) =>
     field.name === 'provider_id' ? { ...field, options: providers } : field,
