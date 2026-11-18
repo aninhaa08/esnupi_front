@@ -13,7 +13,7 @@ Este repositório consome a API do `esnupi_back` (Flask + PostgreSQL). Para roda
 | Build e dev server | Vite |
 | Estilo | Tailwind CSS v4 |
 | Rotas | React Router |
-| Dados do servidor | TanStack Query |
+| Dados do servidor | Hook próprio `useFetch` (sem TanStack Query) |
 | Testes | Vitest + Testing Library |
 | Qualidade | ESLint |
 
@@ -39,7 +39,7 @@ npm install
 npm run dev
 ```
 
-Abra `http://localhost:5173`. Se a tela mostrar **"API: ok"** em verde, a stack inteira está conectada: React → Flask → PostgreSQL.
+Abra `http://localhost:5173`. Sem sessão, o app abre a tela de login; crie uma conta em **Criar conta**. Se o login responder, a stack inteira está conectada: React → Flask → PostgreSQL.
 
 ### Rotina de desenvolvimento
 
@@ -68,11 +68,15 @@ Você precisa de três coisas rodando:
 
 ```
 src/
-├── api/          # client.ts e funções de chamada por domínio (pets.ts, vaccines.ts...)
+├── api/          # client.ts e funções de chamada por domínio (auth.ts, pets.ts...)
+├── auth/         # AuthContext e AuthProvider (token JWT e usuário logado)
 ├── components/   # Componentes reutilizáveis (botões, cards, modais, formulários)
+├── context/      # AppDataContext: dados buscados uma vez no layout
+├── layout/       # AppLayout, menu lateral, seletor de pet e painel de alertas
 ├── pages/        # Uma página por rota (Login, Pets, PetDetail...)
-├── hooks/        # Hooks próprios (useAuth, usePets...)
-├── lib/          # Utilitários (formatadores de data, helpers)
+├── hooks/        # Hooks próprios (useFetch, useAuth, useAppData)
+├── lib/          # Utilitários (datas, próximos compromissos, helpers)
+├── test/         # Helpers de teste (renderWithAuth)
 ├── types/        # Interfaces que espelham os models do backend
 ├── App.tsx       # Definição das rotas
 ├── main.tsx      # Ponto de entrada, com os providers
@@ -99,29 +103,59 @@ import type { Pet } from '../types'
 export const listPets = () => api<Pet[]>('/pets')
 ```
 
-O cliente lança `ApiError` (com o campo `status`) quando a resposta não é 2xx.
+O cliente:
 
-### Dados do servidor com TanStack Query
+- envia o token salvo no header `Authorization: Bearer <token>`;
+- lança `ApiError` (com `status`) quando a resposta não é 2xx, usando a mensagem do corpo `{"error": "..."}` quando houver;
+- em 401 de uma chamada autenticada, avisa o `AuthProvider`, que encerra a sessão e volta ao login.
 
-Use `useQuery` para leitura e `useMutation` para escrita, em vez de `useEffect` com `fetch`:
+Para exibir um erro qualquer ao usuário, use `getErrorMessage(error)`.
+
+### Dados do servidor com `useFetch`
+
+O projeto **não usa TanStack Query**. A leitura usa o hook `src/hooks/useFetch.ts`:
 
 ```tsx
-const { data: pets, isLoading, error } = useQuery({
-  queryKey: ['pets'],
-  queryFn: listPets, // data: Pet[] | undefined
-})
+const { data, loading, error, refetch } = useFetch<Pet[]>('/pets')
 ```
 
-Depois de uma mutation, invalide a query afetada (`queryClient.invalidateQueries({ queryKey: ['pets'] })`) para a tela atualizar.
+- Busca ao montar e quando o caminho muda (`null` deixa o hook parado).
+- Cancela a requisição com `AbortController` ao desmontar ou trocar de caminho.
+- `refetch()` busca de novo, mantendo os dados atuais na tela enquanto carrega.
 
-### Tipos espelham o backend
+Para escrita, chame o cliente direto (`api<T>(path, { method, body })`), controle o loading do envio com `useState` e, no sucesso, chame o `refetch()` da lista afetada ou navegue.
 
-As interfaces em `src/types/` devem acompanhar os models do `esnupi_back`. **Quando uma coluna mudar no backend, atualize o tipo aqui no mesmo ciclo de trabalho.**
+Não há cache compartilhado. Dados usados por várias partes da tela são buscados uma vez no pai: o `AppLayout` busca pets, espécies, raças e próximos compromissos e entrega pelo `useAppData()`.
 
-Duas armadilhas conhecidas:
+### Rotas
 
-- **Datas** chegam como `string` ISO (`"2021-05-30"`), nunca como `Date`. Converta só na hora de exibir ou calcular.
-- **Valores `Numeric` (como `weight_kg`)** chegam como **string** (`"12.50"`), porque o `jsonify` do Flask serializa `Decimal` assim. Use `Number(valor)` para calcular ou plotar.
+| Rota | Página |
+|---|---|
+| `/login`, `/registro` | Login e registro (só para visitantes) |
+| `/` | Dashboard de próximos compromissos |
+| `/pets` | Lista de pets |
+| `/pets/novo`, `/pets/:id/editar` | Cadastro e edição de pet |
+| `/pets/:id?aba=vacinas` | Detalhe do pet com abas (`vacinas`, `medicamentos`, `consultas`, `banho-e-tosa`, `dieta`, `peso`) |
+| `/configuracoes` | Perfil e saída da conta |
+
+Todas as rotas, exceto login e registro, exigem sessão (`ProtectedRoute`).
+
+### Contrato da API usado pelo front
+
+Espelha as rotas do `esnupi_back` (a fonte da verdade é o README dele). Os tipos ficam em `src/types/index.ts`.
+
+| Método e caminho | Uso no front |
+|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | Respondem `{ access_token, user }` |
+| `GET /api/auth/me` | Usuário do token (o token vale 60 min; depois o app volta ao login) |
+| `GET /api/species`, `GET /api/breeds` | Catálogos públicos (raça traz `species_id`) |
+| `GET /api/vaccines?species_id=`, `GET /api/medications` | Opções das abas de vacinas e medicamentos |
+| `GET /api/service-providers` | Prestadores para os selects (exige login) |
+| `GET/POST /api/pets`, `PUT/DELETE /api/pets/:id` | CRUD de pets (o pet traz `breed_name`) |
+| `/api/pets/:id/vaccines`, `/medications`, `/vet-visits`, `/grooming`, `/diets`, `/weights` | Abas do detalhe do pet (`GET`/`POST` na coleção; `PUT`/`DELETE` em `/:record_id`) |
+| `GET /api/appointments/upcoming?days=60&include_overdue=true` | Dashboard e alertas: `{ type, title, date, pet_id, pet_name, record_id }` |
+
+O teste `src/pages/pet-detail/PetTabPanel.test.tsx` fixa os caminhos das abas: se uma rota mudar no back, atualize os dois juntos.
 
 ## Estilo e tema
 
@@ -129,21 +163,27 @@ O tema fica em `src/index.css`, no bloco `@theme` do Tailwind v4 (não existe `t
 
 | Token | Hex | Uso |
 |---|---|---|
-| `primary` | `#1C31A6` | Botões principais, links |
-| `primary-dark` | `#18358C` | Header, sidebar, estados ativos |
+| `primary` | `#137A3B` | Botões principais, links, item ativo do menu |
+| `primary-dark` | `#0F5F2E` | Hover e estados ativos |
 | `secondary` | `#1EB560` | Destaques, sucesso |
 | `secondary-soft` | `#A5E1BF` | Badges, fundos de destaque |
 | `surface` | `#C9E7F2` | Fundo da página, áreas suaves |
 | `ink` | `#0B1640` | Texto principal |
 | `secondary-dark` | `#137A3B` | Verde para texto e botões com texto branco |
 | `danger` | `#C62828` | Erros e ações destrutivas |
+| `accent` | `#1C31A6` | Azul de destaque: números, indicadores, botões secundários |
+| `accent-soft` | `#E8ECFB` | Fundo de cards informativos |
+| `canvas` | `#F6F8FB` | Fundo da área logada |
+| `muted` | `#5B6478` | Texto secundário (contraste AA sobre branco e `canvas`) |
+
+> O `src/index.css` é a fonte da verdade das cores. Texto branco vai sobre `primary`, `primary-dark`, `accent` ou `danger`, nunca sobre `secondary`.
 
 ## Convenções de código
 
 - **TypeScript estrito.** Evite `any`; se não souber o tipo, use `unknown` e faça a verificação.
 - **Componentes** em função, um por arquivo, nome em `PascalCase` (`PetCard.tsx`). Hooks começam com `use` (`usePets.ts`).
 - **Props tipadas** com `interface` ou `type` no próprio arquivo do componente.
-- **Dados do servidor** só com TanStack Query e o cliente de `src/api/`. Estado local da interface com `useState`.
+- **Dados do servidor** só com `useFetch` (leitura) e o cliente de `src/api/` (escrita). Estado local da interface com `useState`.
 - **Textos da interface** em português, em sentence case, com verbo claro nos botões: "Salvar pet", não "Enviar". A mesma ação mantém o mesmo nome em todo o fluxo.
 - **Mensagens de erro** dizem o que houve e como corrigir, sem pedir desculpas ("Informe o nome do pet").
 - **Variáveis de ambiente:** só as que começam com `VITE_` chegam ao navegador, e **tudo que vai ao navegador é público**. Nunca coloque senhas, chaves secretas ou tokens de serviço em variáveis `VITE_`.
@@ -197,11 +237,11 @@ git status       # nenhum .env ou arquivo sensível na lista
 - [x] Estrutura base (Vite, React, TypeScript, Tailwind)
 - [x] Proxy para o backend e teste de conexão
 - [x] Tema de cores
-- [ ] React Router e TanStack Query configurados
-- [ ] Autenticação (login e registro)
-- [ ] Telas de pets (listagem, cadastro, detalhe)
+- [x] React Router, layout e hook `useFetch`
+- [x] Autenticação (login e registro)
+- [x] Telas de pets (listagem, cadastro, detalhe)
 - [ ] Telas dos registros (vacinas, medicamentos, consultas, banho/tosa, dieta, peso)
-- [ ] Tela de próximos compromissos (lembretes)
+- [x] Tela de próximos compromissos (lembretes)
 - [ ] Testes dos componentes principais
 - [ ] Deploy
 

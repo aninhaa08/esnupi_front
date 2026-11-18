@@ -31,7 +31,7 @@ const VaccineRecordsTab = ({
   providers,
   onChanged,
 }: VaccineRecordsTabProps) => {
-  const path = `/pets/${petId}/vaccine-records`;
+  const path = `/pets/${petId}/vaccines`;
 
   const tabFields = fields.map((field) => {
     if (field.name === 'vaccine_id') return { ...field, options: vaccines };
@@ -62,7 +62,7 @@ const VaccineRecordsTab = ({
       isLoading={isLoading}
       loadError={loadError}
       fields={tabFields}
-      getTitle={(record) => labelFor(vaccines, record.vaccine_id)}
+      getTitle={(record) => record.vaccine_name ?? labelFor(vaccines, record.vaccine_id)}
       getSubtitle={(record) =>
         `Aplicada em ${record.administered_date}${record.next_dose_date ? ` · próxima dose ${record.next_dose_date}` : ''}`
       }
