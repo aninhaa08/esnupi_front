@@ -107,8 +107,8 @@ const WeightPanel = ({ petId }: PanelProps) => {
   return (
     <div className="space-y-4">
       <div className="border-b pb-4">
-        <h2 className="text-2xl font-bold text-ink">Peso</h2>
-        <p className="mt-1 text-muted">Evolução do peso ao longo do tempo.</p>
+        <h2 className="text-2xl font-bold text-black">Peso</h2>
+        <p className="mt-1 text-black/60">Evolução do peso ao longo do tempo.</p>
       </div>
       <WeightChart data={data ?? []} />
     </div>

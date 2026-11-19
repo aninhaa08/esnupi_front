@@ -56,32 +56,40 @@ export const kindMeta: Record<UpcomingKind, KindMeta> = {
     label: 'Vacina',
     icon: 'syringe',
     tab: 'vacinas',
-    bar: 'bg-rose-500',
-    chip: 'bg-rose-50 text-rose-700',
-    card: 'border-rose-200 bg-rose-50/60',
+    bar: 'bg-danger-dark',
+    chip: 'bg-danger-light text-danger-dark',
+    card: 'border-danger-main bg-danger-light',
   },
   medication: {
     label: 'Medicamento',
     icon: 'pill',
     tab: 'medicamentos',
-    bar: 'bg-accent',
-    chip: 'bg-accent-soft text-accent',
-    card: 'border-indigo-200 bg-accent-soft/60',
+    bar: 'bg-dark-purple',
+    chip: 'bg-light-purple/40 text-dark-purple',
+    card: 'border-light-purple bg-light-purple/30',
   },
   grooming: {
     label: 'Banho e tosa',
     icon: 'scissors',
     tab: 'banho-e-tosa',
-    bar: 'bg-secondary',
-    chip: 'bg-emerald-50 text-primary',
-    card: 'border-emerald-200 bg-emerald-50/60',
+    bar: 'bg-dark-green',
+    chip: 'bg-light-green/40 text-dark-green',
+    card: 'border-light-green bg-light-green/40',
   },
 }
 
-/** Cor do texto da data conforme a urgência (todas com contraste AA sobre fundo claro). */
+/**
+ * Cor do texto da data conforme a urgência. Vermelho e amarelo da paleta não têm contraste
+ * para texto pequeno, então atrasado e hoje usam texto preto com um ponto colorido (urgencyDot).
+ */
 export const urgencyText: Record<UrgencyStatus, string> = {
-  overdue: 'text-danger',
-  today: 'text-amber-700',
-  soon: 'text-primary',
-  later: 'text-accent',
+  overdue: 'text-black',
+  today: 'text-black',
+  soon: 'text-dark-green',
+  later: 'text-dark-purple',
+}
+
+export const urgencyDot: Partial<Record<UrgencyStatus, string>> = {
+  overdue: 'bg-danger-dark',
+  today: 'bg-warning-dark',
 }

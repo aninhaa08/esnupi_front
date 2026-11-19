@@ -2,6 +2,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import type { WeightEntry } from '../types';
 import { formatWeightKg, parseWeightKg } from '../lib/utils';
 import { formatDate, parseIsoDate } from '../lib/dates';
+import { palette } from '../lib/colors';
 import EmptyState from './EmptyState';
 
 interface WeightChartProps {
@@ -26,16 +27,16 @@ const WeightChart = ({ data }: WeightChartProps) => {
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ top: 8, right: 16, bottom: 8, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#c9e7f2" />
-          <XAxis dataKey="label" stroke="#0b1640" />
+          <CartesianGrid strokeDasharray="3 3" stroke={palette.lightPurple} />
+          <XAxis dataKey="label" stroke={palette.black} />
           <YAxis
-            stroke="#0b1640"
+            stroke={palette.black}
             domain={['auto', 'auto']}
             tickFormatter={(value: number) => `${value.toFixed(1).replace('.', ',')} kg`}
             width={72}
           />
           <Tooltip formatter={(value) => `${formatWeightKg(Number(value))} kg`} />
-          <Line type="linear" dataKey="weight" stroke="#1c31a6" strokeWidth={2} dot={{ r: 4, fill: '#1eb560' }} />
+          <Line type="linear" dataKey="weight" stroke={palette.darkPurple} strokeWidth={2} dot={{ r: 4, fill: palette.darkGreen }} />
         </LineChart>
       </ResponsiveContainer>
     </div>

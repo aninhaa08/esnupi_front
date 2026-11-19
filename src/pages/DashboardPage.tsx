@@ -11,14 +11,14 @@ import { getUrgency, isUrgent, sortByDueDate } from '../lib/upcoming'
 
 const SummaryCard = ({ value, label, tone }: { value: number; label: string; tone: 'danger' | 'today' | 'accent' }) => {
   const tones = {
-    danger: 'border-rose-200 bg-rose-50/70 text-danger',
-    today: 'border-amber-200 bg-amber-50/70 text-amber-800',
-    accent: 'border-indigo-200 bg-accent-soft/60 text-accent',
+    danger: 'border-danger-main bg-danger-light text-danger-dark',
+    today: 'border-warning-main bg-warning-light text-black',
+    accent: 'border-light-purple bg-light-purple/30 text-dark-purple',
   }
   return (
     <div className={`rounded-2xl border px-4 py-4 text-center ${tones[tone]}`}>
       <p className="text-2xl font-medium">{value}</p>
-      <p className="text-xs text-muted">{label}</p>
+      <p className="text-xs text-black/60">{label}</p>
     </div>
   )
 }
@@ -47,7 +47,7 @@ const DashboardPage = () => {
           action={
             <Link
               to="/pets/novo"
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-dark"
+              className="inline-flex items-center gap-2 rounded-xl bg-dark-green px-4 py-2.5 text-sm font-medium text-white hover:bg-dark-green/90"
             >
               <Icon name="plus" className="h-4 w-4" />
               Adicionar pet
@@ -88,7 +88,7 @@ const DashboardPage = () => {
       )
     }
     return (
-      <ul className="divide-y divide-gray-100 overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
+      <ul className="divide-y divide-light-purple/40 overflow-hidden rounded-3xl border border-light-purple/40 bg-white shadow-sm">
         {events.map((event) => (
           <li key={`${event.type}-${event.record_id}`}>
             <UpcomingEventItem event={event} />
@@ -111,7 +111,7 @@ const DashboardPage = () => {
       </section>
 
       <section aria-labelledby="proximos-eventos">
-        <h2 id="proximos-eventos" className="mb-3 text-base font-medium text-ink">
+        <h2 id="proximos-eventos" className="mb-3 text-base font-medium text-black">
           Próximos eventos
         </h2>
         {renderEvents()}

@@ -89,7 +89,7 @@ const PetFormPage = () => {
     }
 
     return (
-      <div className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8">
+      <div className="rounded-3xl border border-light-purple/40 bg-white p-5 shadow-sm sm:p-8">
         <PetForm
           key={pet?.id ?? 'novo'}
           pet={pet}
@@ -101,10 +101,10 @@ const PetFormPage = () => {
           submitError={submitError}
         />
         {pet && (
-          <div className="mt-8 flex flex-col gap-3 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-3 border-t border-light-purple/40 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-medium text-ink">Excluir pet</h2>
-              <p className="text-sm text-muted">Remove o pet e todo o histórico de cuidados.</p>
+              <h2 className="text-sm font-medium text-black">Excluir pet</h2>
+              <p className="text-sm text-black/60">Remove o pet e todo o histórico de cuidados.</p>
             </div>
             <Button variant="danger" onClick={handleDelete} isLoading={isDeleting}>
               Excluir pet
@@ -119,7 +119,7 @@ const PetFormPage = () => {
     <div className="max-w-3xl">
       <Link
         to={pet ? petTabPath(pet.id) : '/pets'}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-black/60 hover:text-black"
       >
         <Icon name="arrowLeft" className="h-4 w-4" />
         {pet ? `Voltar para ${pet.name}` : 'Voltar para meus pets'}

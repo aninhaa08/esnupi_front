@@ -137,7 +137,7 @@ const RecordTabs = <T extends { id: number }>({
 
     if (loadError) {
       return (
-        <p role="alert" className="rounded-md bg-danger/10 p-4 text-sm text-danger">
+        <p role="alert" className="rounded-md border border-danger-main bg-danger-light p-4 text-sm text-black">
           {loadError}
         </p>
       );
@@ -157,11 +157,11 @@ const RecordTabs = <T extends { id: number }>({
         {records.map((record) => (
           <li
             key={record.id}
-            className="flex items-center justify-between rounded-lg border border-gray-200 p-4 transition-colors hover:bg-surface/50"
+            className="flex items-center justify-between rounded-lg border border-light-purple/60 p-4 transition-colors hover:bg-light-blue/40"
           >
             <div>
-              <h3 className="text-lg font-semibold text-ink">{getTitle(record)}</h3>
-              {getSubtitle && <p className="text-sm text-gray-600">{getSubtitle(record)}</p>}
+              <h3 className="text-lg font-semibold text-black">{getTitle(record)}</h3>
+              {getSubtitle && <p className="text-sm text-black/60">{getSubtitle(record)}</p>}
             </div>
             <Button variant="primary" size="small" onClick={() => openModal(record)}>
               Ver/Editar
@@ -175,8 +175,8 @@ const RecordTabs = <T extends { id: number }>({
   return (
     <div className="space-y-6">
       <div className="border-b pb-4">
-        <h2 className="text-2xl font-bold text-ink">{title}</h2>
-        <p className="mt-1 text-gray-600">{description}</p>
+        <h2 className="text-2xl font-bold text-black">{title}</h2>
+        <p className="mt-1 text-black/60">{description}</p>
       </div>
 
       <div className="flex justify-end">
@@ -217,7 +217,7 @@ const RecordTabs = <T extends { id: number }>({
           )}
 
           {formError && (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="text-sm text-black">
               {formError}
             </p>
           )}

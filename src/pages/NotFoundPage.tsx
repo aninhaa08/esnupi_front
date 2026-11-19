@@ -7,7 +7,7 @@ const NotFoundPage = () => (
       title="Página não encontrada"
       description="O endereço pode estar errado ou a página foi removida."
       action={
-        <Link to="/" className="text-sm font-medium text-primary underline-offset-2 hover:underline">
+        <Link to="/" className="text-sm font-medium text-dark-green underline-offset-2 hover:underline">
           Voltar ao dashboard
         </Link>
       }

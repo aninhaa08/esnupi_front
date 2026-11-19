@@ -15,11 +15,11 @@ const AlertsPanel = () => {
   return (
     <section aria-labelledby="alertas-titulo" className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 id="alertas-titulo" className="text-sm font-medium text-ink">
+        <h2 id="alertas-titulo" className="text-sm font-medium text-black">
           Alertas urgentes
         </h2>
         {alerts.length > 0 && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-medium text-white">
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-danger-dark px-1.5 text-xs font-semibold text-black">
             {alerts.length}
             <span className="sr-only"> alertas</span>
           </span>
@@ -31,14 +31,14 @@ const AlertsPanel = () => {
           <Loading label="Carregando alertas" />
         </div>
       ) : upcomingError ? (
-        <div role="alert" className="rounded-2xl bg-danger/10 p-3 text-sm text-danger">
+        <div role="alert" className="rounded-2xl border border-danger-main bg-danger-light p-3 text-sm text-black">
           Não foi possível carregar os alertas.{' '}
           <button type="button" onClick={refetchUpcoming} className="font-medium underline">
             Tentar novamente
           </button>
         </div>
       ) : alerts.length === 0 ? (
-        <p className="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-muted">
+        <p className="rounded-2xl border border-light-purple/40 bg-white p-4 text-sm text-black/60">
           Nenhum cuidado vencido ou para os próximos 7 dias.
         </p>
       ) : (
@@ -54,7 +54,7 @@ const AlertsPanel = () => {
       {selectedPet && (
         <Link
           to={petTabPath(selectedPet.id)}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-primary-dark"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-dark-green px-4 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-dark-green/90"
         >
           <Icon name="plus" className="h-4 w-4" />
           Registrar cuidado

@@ -10,8 +10,8 @@ interface ToastProps {
 }
 
 const variantClasses: Record<ToastVariant, string> = {
-  success: 'bg-secondary-dark text-white',
-  error: 'bg-danger text-white',
+  success: 'bg-dark-green text-white',
+  error: 'border border-danger-dark bg-danger-main text-black',
 };
 
 const Toast = ({ message, variant = 'success', onClose, duration = 4000 }: ToastProps) => {
@@ -30,7 +30,7 @@ const Toast = ({ message, variant = 'success', onClose, duration = 4000 }: Toast
         type="button"
         onClick={onClose}
         aria-label="Fechar aviso"
-        className="font-bold focus-visible:outline-2 focus-visible:outline-white"
+        className="font-bold focus-visible:outline-2 focus-visible:outline-current"
       >
         ×
       </button>

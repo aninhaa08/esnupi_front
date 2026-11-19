@@ -10,7 +10,7 @@ import { describeBreed, genderLabel } from '../lib/pets'
 import { petTabPath } from './pet-detail/tabs'
 
 const addPetClasses =
-  'inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-primary-dark'
+  'inline-flex items-center gap-2 rounded-xl bg-dark-green px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-dark-green/90'
 
 const PetsPage = () => {
   const { pets, petsLoading, petsError, refetchPets, breeds, species } = useAppData()
@@ -51,27 +51,27 @@ const PetsPage = () => {
           ].filter(Boolean)
 
           return (
-            <li key={pet.id} className="flex flex-col rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+            <li key={pet.id} className="flex flex-col rounded-3xl border border-light-purple/40 bg-white p-5 shadow-sm">
               <div className="flex items-center gap-4">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-warning-main text-warning-dark">
                   <Icon name="paw" className="h-6 w-6" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-lg font-medium text-ink">{pet.name}</h2>
-                  <p className="truncate text-sm text-muted">{breedName ?? 'Raça não informada'}</p>
+                  <h2 className="truncate text-lg font-medium text-black">{pet.name}</h2>
+                  <p className="truncate text-sm text-black/60">{breedName ?? 'Raça não informada'}</p>
                 </div>
               </div>
-              <p className="mt-4 text-sm text-muted">{details.join(' · ')}</p>
+              <p className="mt-4 text-sm text-black/60">{details.join(' · ')}</p>
               <div className="mt-5 flex gap-2">
                 <Link
                   to={petTabPath(pet.id)}
-                  className="flex-1 rounded-xl bg-accent-soft px-3 py-2 text-center text-sm font-medium text-accent transition hover:bg-indigo-100"
+                  className="flex-1 rounded-xl bg-light-purple/40 px-3 py-2 text-center text-sm font-medium text-dark-purple transition hover:bg-light-purple/60"
                 >
                   Ver ficha
                 </Link>
                 <Link
                   to={`/pets/${pet.id}/editar`}
-                  className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-ink transition hover:bg-canvas"
+                  className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm text-black transition hover:bg-light-purple/20"
                 >
                   <Icon name="pencil" className="h-4 w-4" />
                   Editar

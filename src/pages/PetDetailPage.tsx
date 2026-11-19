@@ -34,7 +34,7 @@ const PetDetailPage = () => {
     return (
       <div className="space-y-4">
         <ErrorNotice message="Não encontramos este pet. Ele pode ter sido excluído." />
-        <Link to="/pets" className="inline-block text-sm font-medium text-primary underline-offset-2 hover:underline">
+        <Link to="/pets" className="inline-block text-sm font-medium text-dark-green underline-offset-2 hover:underline">
           Ver meus pets
         </Link>
       </div>
@@ -86,7 +86,7 @@ const PetDetailPage = () => {
         action={
           <Link
             to={`/pets/${pet.id}/editar`}
-            className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-ink"
+            className="inline-flex items-center gap-2 rounded-xl bg-dark-purple px-4 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-dark-blue"
           >
             <Icon name="pencil" className="h-4 w-4" />
             Editar pet
@@ -96,22 +96,22 @@ const PetDetailPage = () => {
 
       <section
         aria-label={`Dados de ${pet.name}`}
-        className="mb-6 flex flex-col gap-5 rounded-3xl border border-gray-100 bg-white p-5 shadow-sm md:flex-row md:items-center"
+        className="mb-6 flex flex-col gap-5 rounded-3xl border border-light-purple/40 bg-white p-5 shadow-sm md:flex-row md:items-center"
       >
         <div className="flex items-center gap-4">
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-warning-main text-warning-dark">
             <Icon name="paw" className="h-7 w-7" />
           </span>
           <div>
-            <p className="text-lg font-medium text-ink">{pet.name}</p>
-            <p className="text-sm text-muted">{[breedName ?? 'Raça não informada', age].filter(Boolean).join(' · ')}</p>
+            <p className="text-lg font-medium text-black">{pet.name}</p>
+            <p className="text-sm text-black/60">{[breedName ?? 'Raça não informada', age].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
-        <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4 md:border-l md:border-gray-100 md:pl-5">
+        <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4 md:border-l md:border-light-purple/40 md:pl-5">
           {facts.map((fact) => (
-            <div key={fact.label} className="rounded-xl bg-canvas px-3 py-2">
-              <dt className="text-xs text-muted">{fact.label}</dt>
-              <dd className="truncate text-sm font-medium text-ink">{fact.value}</dd>
+            <div key={fact.label} className="rounded-xl bg-light-purple/20 px-3 py-2">
+              <dt className="text-xs text-black/60">{fact.label}</dt>
+              <dd className="truncate text-sm font-medium text-black">{fact.value}</dd>
             </div>
           ))}
         </dl>
@@ -120,7 +120,7 @@ const PetDetailPage = () => {
       <div
         role="tablist"
         aria-label={`Registros de ${pet.name}`}
-        className="mb-6 flex gap-2 overflow-x-auto rounded-2xl border border-gray-100 bg-white p-1.5 shadow-sm"
+        className="mb-6 flex gap-2 overflow-x-auto rounded-2xl border border-light-purple/40 bg-white p-1.5 shadow-sm"
       >
         {petTabs.map((tab, index) => {
           const isActive = tab.id === activeTab.id
@@ -139,7 +139,7 @@ const PetDetailPage = () => {
               onClick={() => selectTab(index)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
               className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm transition ${
-                isActive ? 'bg-primary font-medium text-white shadow-sm' : 'text-ink hover:bg-canvas'
+                isActive ? 'bg-dark-green font-medium text-white shadow-sm' : 'text-black hover:bg-light-purple/20'
               }`}
             >
               <Icon name={tab.icon} className="h-4 w-4" />
@@ -153,7 +153,7 @@ const PetDetailPage = () => {
         role="tabpanel"
         id={`${tabsId}-panel`}
         aria-labelledby={`${tabsId}-tab-${activeTab.id}`}
-        className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6"
+        className="rounded-3xl border border-light-purple/40 bg-white p-5 shadow-sm sm:p-6"
       >
         <PetTabPanel key={`${pet.id}-${activeTab.id}`} petId={pet.id} tab={activeTab.id} />
       </div>
