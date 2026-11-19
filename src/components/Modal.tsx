@@ -23,7 +23,7 @@ const Modal = ({ isOpen, title, onClose, children }: ModalProps) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div
         role="dialog"
         aria-modal="true"
@@ -31,14 +31,14 @@ const Modal = ({ isOpen, title, onClose, children }: ModalProps) => {
         className="w-full max-w-lg rounded-lg bg-white p-6 shadow-lg"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 id={titleId} className="text-xl font-semibold text-ink">
+          <h2 id={titleId} className="text-xl font-semibold text-black">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="rounded-md px-2 py-1 text-gray-600 hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary"
+            className="rounded-md px-2 py-1 text-black/60 hover:bg-light-blue/40 focus-visible:outline-2 focus-visible:outline-dark-purple"
           >
             ×
           </button>

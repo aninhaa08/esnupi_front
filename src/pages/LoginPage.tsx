@@ -58,14 +58,14 @@ const LoginPage = () => {
       footer={
         <>
           Ainda não tem conta?{' '}
-          <Link to="/registro" className="font-medium text-primary underline-offset-2 hover:underline">
+          <Link to="/registro" className="font-medium text-dark-green underline-offset-2 hover:underline">
             Criar conta
           </Link>
         </>
       }
     >
       {sessionExpired && !formError && (
-        <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+        <p role="status" className="mb-4 rounded-xl border border-warning-main bg-warning-light p-3 text-sm text-black">
           Sua sessão expirou. Entre novamente para continuar.
         </p>
       )}
@@ -87,7 +87,7 @@ const LoginPage = () => {
           error={fieldErrors.password}
         />
         {formError && (
-          <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
+          <p role="alert" className="rounded-xl border border-danger-main bg-danger-light p-3 text-sm text-black">
             {formError}
           </p>
         )}

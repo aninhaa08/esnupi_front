@@ -62,7 +62,7 @@ const RegisterPage = () => {
       footer={
         <>
           Já tem conta?{' '}
-          <Link to="/login" className="font-medium text-primary underline-offset-2 hover:underline">
+          <Link to="/login" className="font-medium text-dark-green underline-offset-2 hover:underline">
             Entrar
           </Link>
         </>
@@ -95,7 +95,7 @@ const RegisterPage = () => {
           error={fieldErrors.confirmPassword}
         />
         {formError && (
-          <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
+          <p role="alert" className="rounded-xl border border-danger-main bg-danger-light p-3 text-sm text-black">
             {formError}
           </p>
         )}

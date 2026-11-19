@@ -142,18 +142,18 @@ const PetForm = ({ pet, species, breeds, onSubmit, onCancel, submitLabel, submit
         />
       </div>
 
-      <label className="flex items-center gap-3 text-sm text-ink">
+      <label className="flex items-center gap-3 text-sm text-black">
         <input
           type="checkbox"
           checked={values.isNeutered}
           onChange={(event) => set('isNeutered', event.target.checked)}
-          className="h-4 w-4 rounded border-gray-300 accent-primary"
+          className="h-4 w-4 rounded border-dark-blue/60 accent-dark-green"
         />
         Pet castrado
       </label>
 
       {submitError && (
-        <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">
+        <p role="alert" className="rounded-xl border border-danger-main bg-danger-light p-3 text-sm text-black">
           {submitError}
         </p>
       )}

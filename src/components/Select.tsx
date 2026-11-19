@@ -20,7 +20,7 @@ const Select = ({ label, options, placeholder, error, id, className = '', ...res
 
   return (
     <div>
-      <label htmlFor={selectId} className="block text-sm font-medium text-gray-700">
+      <label htmlFor={selectId} className="block text-sm font-medium text-black/80">
         {label}
       </label>
       <select
@@ -28,8 +28,8 @@ const Select = ({ label, options, placeholder, error, id, className = '', ...res
         id={selectId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`mt-1 block w-full rounded-md border bg-white p-2 text-ink focus:border-primary focus:ring-primary ${
-          error ? 'border-danger' : 'border-gray-300'
+        className={`mt-1 block w-full rounded-md border bg-white p-2 text-black focus:border-dark-purple focus:ring-dark-purple ${
+          error ? 'border-danger-dark' : 'border-dark-blue/60'
         } ${className}`}
       >
         {placeholder && <option value="">{placeholder}</option>}
@@ -40,7 +40,8 @@ const Select = ({ label, options, placeholder, error, id, className = '', ...res
         ))}
       </select>
       {error && (
-        <p id={errorId} className="mt-1 text-sm text-danger">
+        <p id={errorId} className="mt-1 flex items-center gap-1.5 text-sm text-black">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-danger-dark" />
           {error}
         </p>
       )}

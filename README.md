@@ -159,24 +159,27 @@ O teste `src/pages/pet-detail/PetTabPanel.test.tsx` fixa os caminhos das abas: s
 
 ## Estilo e tema
 
-O tema fica em `src/index.css`, no bloco `@theme` do Tailwind v4 (não existe `tailwind.config.js`). Cada token gera classes automaticamente (`bg-primary`, `text-ink`, `border-secondary`, `bg-primary/10`...).
+O tema fica em `src/index.css`, no bloco `@theme` do Tailwind v4 (não existe `tailwind.config.js`). A paleta padrão do Tailwind foi desligada (`--color-*: initial`): **só existem as cores abaixo, mais `white` e `black`**. Classes como `bg-gray-100` ou `text-red-500` não geram nada. Tons mais claros saem da opacidade das mesmas cores (`bg-light-purple/20`, `text-black/60`).
 
 | Token | Hex | Uso |
 |---|---|---|
-| `primary` | `#137A3B` | Botões principais, links, item ativo do menu |
-| `primary-dark` | `#0F5F2E` | Hover e estados ativos |
-| `secondary` | `#1EB560` | Destaques, sucesso |
-| `secondary-soft` | `#A5E1BF` | Badges, fundos de destaque |
-| `surface` | `#C9E7F2` | Fundo da página, áreas suaves |
-| `ink` | `#0B1640` | Texto principal |
-| `secondary-dark` | `#137A3B` | Verde para texto e botões com texto branco |
-| `danger` | `#C62828` | Erros e ações destrutivas |
-| `accent` | `#1C31A6` | Azul de destaque: números, indicadores, botões secundários |
-| `accent-soft` | `#E8ECFB` | Fundo de cards informativos |
-| `canvas` | `#F6F8FB` | Fundo da área logada |
-| `muted` | `#5B6478` | Texto secundário (contraste AA sobre branco e `canvas`) |
+| `dark-green` | `#10773D` | Ações principais, item ativo do menu, links de ação (texto branco por cima) |
+| `dark-purple` | `#1C31A6` | Números e indicadores, foco do teclado, botões secundários |
+| `dark-blue` | `#18358C` | Cor da logo, hover de botões azuis, borda de campos (`/60`) |
+| `light-green` | `#A5E1BF` | Fundos de sucesso e de banho e tosa |
+| `light-purple` | `#BEC8FF` | Bordas (`/40`), fundo da área logada (`/20`), cards informativos |
+| `light-blue` | `#AADAEB` | Fundos suaves |
+| `warning-light` / `warning-main` / `warning-dark` | `#FFFBEB` / `#FEEFCF` / `#F59E0B` | Avisos e compromissos de hoje: fundo, borda e ponto/ícone |
+| `danger-light` / `danger-main` / `danger-dark` | `#FEF2F2` / `#FCDCDC` / `#EF4444` | Erros e atrasos: fundo, borda e ponto/ícone |
 
-> O `src/index.css` é a fonte da verdade das cores. Texto branco vai sobre `primary`, `primary-dark`, `accent` ou `danger`, nunca sobre `secondary`.
+Regras de contraste:
+
+- Texto principal em `black`; texto secundário em `black/60`.
+- Texto branco só sobre `dark-green`, `dark-purple` ou `dark-blue`.
+- `warning-dark` e `danger-dark` não têm contraste para texto pequeno: use-os em ícones, pontos, bordas e números grandes, com o texto em `black`.
+- Onde não dá para usar classe (SVG do Recharts), use `src/lib/colors.ts`, que repete os mesmos valores.
+
+A logo fica em `src/assets/Esnupi - logo.svg` e é usada pelo componente `Logo`.
 
 ## Convenções de código
 

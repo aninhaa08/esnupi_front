@@ -13,13 +13,13 @@ interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 const baseClasses =
-  'font-semibold rounded-md transition-colors duration-150 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:cursor-not-allowed';
+  'font-semibold rounded-md transition-colors duration-150 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-purple disabled:opacity-50 disabled:cursor-not-allowed';
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-primary hover:bg-primary-dark text-white',
-  secondary: 'bg-secondary hover:bg-secondary-soft text-ink',
-  danger: 'bg-danger hover:bg-danger/80 text-white',
-  ghost: 'hover:bg-surface text-ink',
+  primary: 'bg-dark-green hover:bg-dark-green/90 text-white',
+  secondary: 'bg-light-green hover:bg-light-green/70 text-black',
+  danger: 'border border-danger-dark bg-danger-light hover:bg-danger-main text-black',
+  ghost: 'hover:bg-light-blue/40 text-black',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

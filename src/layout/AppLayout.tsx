@@ -90,7 +90,7 @@ const AppLayout = () => {
       >
         Pular para o conteúdo
       </a>
-      <div className="min-h-screen bg-canvas text-ink lg:flex">
+      <div className="min-h-screen bg-light-purple/20 text-black lg:flex">
         <Sidebar />
         <main id="conteudo" className="min-w-0 flex-1 px-4 pb-12 pt-6 sm:px-6 lg:px-8 lg:pt-8">
           <Outlet />
