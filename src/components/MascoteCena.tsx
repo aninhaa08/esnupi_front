@@ -418,19 +418,6 @@ const MascoteCena = ({ escrevendo = false, balao }: MascoteCenaProps) => {
     function quadro() {
       raf = 0
       const T = animar ? (performance.now() - t0) / 1000 : 0
-      const olha = Math.sin(T * 0.8) // olhar para os lados
-      dog.position.y = Math.sin(T * 2) * 0.04
-      dog.rotation.y = giro + (arrastando ? 0 : Math.sin(T * 0.5) * 0.15)
-      cabeca.rotation.y = olha * 0.5
-      cabeca.rotation.z = Math.sin(T * 1.3) * 0.05
-      pupilas.forEach((p) => {
-        p.position.x = Math.sign(p.position.x) * 0.38 + olha * 0.07
-      })
-      orelhas.forEach((o, i) => {
-        o.rotation.z = (i === 0 ? -1 : 1) * (0.08 + Math.abs(olha) * 0.05) + Math.sin(T * 3 + i) * 0.03
-      })
-      rabo.rotation.y = Math.sin(T * 9) * 0.55 // rabinho balançando
-
       // Sem animação, as poses mudam de uma vez.
       const passo = animar ? 0.12 : 1
       if (escrevendoRef.current !== escrevia) {
@@ -440,6 +427,23 @@ const MascoteCena = ({ escrevendo = false, balao }: MascoteCenaProps) => {
       }
       escrita += ((escrevia ? 1 : 0) - escrita) * passo
       poseBracoDireito(T)
+
+      // Escrevendo, ele para de olhar em volta e de balançar: cabeça parada,
+      // levemente abaixada e virada para a prancheta.
+      const solto = 1 - escrita
+      const olha = Math.sin(T * 0.8) * solto // olhar para os lados
+      dog.position.y = Math.sin(T * 2) * 0.04
+      dog.rotation.y = giro + (arrastando ? 0 : Math.sin(T * 0.5) * 0.15 * solto)
+      cabeca.rotation.x = 0.3 * escrita
+      cabeca.rotation.y = olha * 0.5 - 0.25 * escrita
+      cabeca.rotation.z = Math.sin(T * 1.3) * 0.05 * solto
+      pupilas.forEach((p) => {
+        p.position.x = Math.sign(p.position.x) * 0.38 + olha * 0.07
+      })
+      orelhas.forEach((o, i) => {
+        o.rotation.z = (i === 0 ? -1 : 1) * (0.08 + Math.abs(olha) * 0.05) + Math.sin(T * 3 + i) * 0.03 * solto
+      })
+      rabo.rotation.y = Math.sin(T * 9) * 0.55 // rabinho balançando
       linguaFora += ((mouseNoFocinho ? 1 : 0) - linguaFora) * (animar ? 0.3 : 1)
       // Para fora, a língua desce e fica comprida, pendurada na boca.
       lingua.position.set(0, -0.52 - 0.24 * linguaFora, 1.05 + 0.12 * linguaFora)
