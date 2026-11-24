@@ -5,9 +5,7 @@ import MedicationRecordsTab from '../../components/MedicationRecordsTab'
 import type { SelectOption } from '../../components/Select'
 import VaccineRecordsTab from '../../components/VaccineRecordsTab'
 import VetVisitsTab from '../../components/VetVisitsTab'
-import WeightChart from '../../components/WeightChart'
-import ErrorNotice from '../../components/ErrorNotice'
-import Loading from '../../components/Loading'
+import WeightTab from '../../components/WeightTab'
 import { useAppData } from '../../hooks/useAppData'
 import { useFetch } from '../../hooks/useFetch'
 import type {
@@ -94,24 +92,17 @@ const DietPanel = ({ petId }: PanelProps) => {
   return <DietTab petId={petId} {...records} />
 }
 
+// Peso não gera compromissos, então não precisa atualizar os alertas.
 const WeightPanel = ({ petId }: PanelProps) => {
   const { data, loading, error, refetch } = useFetch<WeightEntry[]>(`/pets/${petId}/weights`)
-  if (loading && !data) {
-    return (
-      <div className="flex justify-center py-8">
-        <Loading size="large" label="Carregando histórico de peso" />
-      </div>
-    )
-  }
-  if (error) return <ErrorNotice message="Não foi possível carregar o histórico de peso." onRetry={refetch} />
   return (
-    <div className="space-y-4">
-      <div className="border-b pb-4">
-        <h2 className="text-2xl font-bold text-black">Peso</h2>
-        <p className="mt-1 text-black/60">Evolução do peso ao longo do tempo.</p>
-      </div>
-      <WeightChart data={data ?? []} />
-    </div>
+    <WeightTab
+      petId={petId}
+      records={data ?? []}
+      isLoading={loading && !data}
+      loadError={loadErrorMessage(error)}
+      onChanged={refetch}
+    />
   )
 }
 
