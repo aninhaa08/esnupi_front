@@ -29,7 +29,7 @@ const UpcomingEventItem = ({ event, variant = 'row', showPetName = false }: Upco
   const subtitle = [showPetName ? event.pet_name : null, kindLabel].filter(Boolean).join(' · ')
 
   if (variant === 'card') {
-    const cardColors = urgencyCard[urgency] ?? meta.card
+    const cardColors = urgencyCard[urgency]
     return (
       <Link
         to={to}

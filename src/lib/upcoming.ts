@@ -101,9 +101,13 @@ export const urgencyDot: Partial<Record<UrgencyStatus, string>> = {
 export const urgencyCard: Partial<Record<UrgencyStatus, string>> = {
   overdue: 'border-danger-dark/50 bg-danger-light',
   today: 'border-warning-dark/50 bg-warning-main',
+  soon: 'border-light-purple bg-white',    // próximos dias: neutro
+  later: 'border-light-purple/60 bg-white',
 }
 
 export const urgencyBar: Partial<Record<UrgencyStatus, string>> = {
   overdue: 'bg-danger-dark',
   today: 'bg-warning-dark',
+  soon: 'bg-light-blue',    // próximos dias: neutro
+  later: 'bg-white',
 }
