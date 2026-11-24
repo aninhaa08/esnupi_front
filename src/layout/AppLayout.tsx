@@ -99,7 +99,7 @@ const AppLayout = () => {
         <aside className="hidden w-80 shrink-0 px-6 pt-8 xl:block">
           <div className="sticky top-8 space-y-6">
             <AlertsPanel />
-            <MascoteEsnupi className="h-[clamp(12rem,calc(100vh-14rem),20rem)]" />
+            <MascoteEsnupi className="h-[clamp(16rem,calc(100vh-18rem),24rem)]" />
           </div>
         </aside>
       </div>

@@ -99,7 +99,7 @@ export const urgencyDot: Partial<Record<UrgencyStatus, string>> = {
  * cartão do painel de alertas (card) e barra lateral da lista do dashboard (bar).
  */
 export const urgencyCard: Partial<Record<UrgencyStatus, string>> = {
-  overdue: 'border-danger-main bg-danger-light',
+  overdue: 'border-danger-dark/50 bg-danger-light',
   today: 'border-warning-dark/50 bg-warning-main',
 }
 
