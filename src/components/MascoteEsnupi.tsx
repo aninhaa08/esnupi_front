@@ -1,21 +1,17 @@
-import { Component, lazy, Suspense, useSyncExternalStore } from 'react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 
 // O three.js só é baixado quando o mascote aparece de fato.
 const MascoteCena = lazy(() => import('./MascoteCena'))
 
-// Mesma largura em que o painel de alertas aparece (xl), com altura para caber embaixo dele.
-const TELA_LARGA = '(min-width: 1280px) and (min-height: 760px)'
+// Mesma largura em que o painel de alertas aparece (xl). Qualquer altura serve:
+// a área se ajusta e, se não couber, o mascote não é carregado.
+const TELA_LARGA = '(min-width: 1280px)'
+
+/** Abaixo disso (px), em altura ou largura, o mascote não cabe e nem é carregado. */
+const AREA_MINIMA = 180
 
 const temMatchMedia = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-
-const assinarTela = (avisar: () => void) => {
-  if (!temMatchMedia()) return () => {}
-  const consulta = window.matchMedia(TELA_LARGA)
-  consulta.addEventListener('change', avisar)
-  return () => consulta.removeEventListener('change', avisar)
-}
-const telaLarga = () => temMatchMedia() && window.matchMedia(TELA_LARGA).matches
 
 let webgl: boolean | undefined
 const temWebGL = () => {
@@ -30,6 +26,14 @@ const temWebGL = () => {
   return webgl
 }
 
+const assinarTela = (avisar: () => void) => {
+  if (!temMatchMedia()) return () => {}
+  const media = window.matchMedia(TELA_LARGA)
+  media.addEventListener('change', avisar)
+  return () => media.removeEventListener('change', avisar)
+}
+const telaLarga = () => temMatchMedia() && window.matchMedia(TELA_LARGA).matches
+
 /** Se o pedaço do three.js não carregar (rede, navegador), o mascote some sem derrubar a página. */
 class SemMascoteSeFalhar extends Component<{ children: ReactNode }, { falhou: boolean }> {
   state = { falhou: false }
@@ -43,21 +47,47 @@ class SemMascoteSeFalhar extends Component<{ children: ReactNode }, { falhou: bo
   }
 }
 
-/**
- * Mascote 3D do Esnupi, na coluna do painel de alertas.
- * Não aparece em telas menores nem em navegadores sem WebGL, e aí nem baixa o three.js.
- */
-const MascoteEsnupi = () => {
-  const mostrar = useSyncExternalStore(assinarTela, telaLarga, () => false)
-  if (!mostrar || !temWebGL()) return null
+/** Ocupa o espaço que o layout der e só carrega a cena se ela couber nele. */
+const AreaDoMascote = ({ className }: { className: string }) => {
+  const area = useRef<HTMLDivElement>(null)
+  const [cabe, setCabe] = useState(false)
+
+  useEffect(() => {
+    const el = area.current
+    if (!el) return
+    const medir = new ResizeObserver(() => {
+      setCabe(el.clientWidth >= AREA_MINIMA && el.clientHeight >= AREA_MINIMA)
+    })
+    medir.observe(el)
+    return () => medir.disconnect()
+  }, [])
 
   return (
-    <SemMascoteSeFalhar>
-      <Suspense fallback={<div className="h-80" />}>
-        <MascoteCena />
-      </Suspense>
-    </SemMascoteSeFalhar>
+    <div ref={area} className={className}>
+      {cabe && (
+        <SemMascoteSeFalhar>
+          <Suspense fallback={null}>
+            <MascoteCena />
+          </Suspense>
+        </SemMascoteSeFalhar>
+      )}
+    </div>
   )
+}
+
+interface MascoteEsnupiProps {
+  /** Tamanho da área (classes do Tailwind); a cena se ajusta a ela. */
+  className: string
+}
+
+/**
+ * Mascote 3D do Esnupi, na coluna do painel de alertas. Não aparece abaixo de 1280px,
+ * sem WebGL ou sem espaço, e nesses casos nem baixa o three.js.
+ */
+const MascoteEsnupi = ({ className }: MascoteEsnupiProps) => {
+  const mostrar = useSyncExternalStore(assinarTela, telaLarga, () => false)
+  if (!mostrar || !temWebGL()) return null
+  return <AreaDoMascote className={className} />
 }
 
 export default MascoteEsnupi

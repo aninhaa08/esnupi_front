@@ -34,6 +34,7 @@ const MascoteCena = () => {
     const cv = renderer.domElement
     cv.setAttribute('aria-hidden', 'true')
     cv.style.touchAction = 'none'
+    cv.style.display = 'block'
     el.appendChild(cv)
 
     const scene = new THREE.Scene()
@@ -441,7 +442,7 @@ const MascoteCena = () => {
   }
 
   return (
-    <div className="relative h-80 w-full">
+    <div className="relative h-full w-full overflow-hidden">
       <div
         ref={box}
         role="img"
