@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { Outlet, useMatch } from 'react-router-dom'
+import MascoteEsnupi from '../components/MascoteEsnupi'
 import { AppDataContext } from '../context/AppDataContext'
 import type { AppDataContextValue } from '../context/AppDataContext'
 import { useFetch } from '../hooks/useFetch'
@@ -96,8 +97,9 @@ const AppLayout = () => {
           <Outlet />
         </main>
         <aside className="hidden w-80 shrink-0 px-6 pt-8 xl:block">
-          <div className="sticky top-8">
+          <div className="sticky top-8 space-y-6">
             <AlertsPanel />
+            <MascoteEsnupi />
           </div>
         </aside>
       </div>
