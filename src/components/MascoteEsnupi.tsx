@@ -5,7 +5,7 @@ const LUPA = 112; // tamanho (px) da janelinha de zoom
 
 // Mascote 3D "Dr. Enupi": beagle de jaleco, em pé.
 // Arraste para girar. Clique para alternar o zoom: corpo, rosto, peito, costas, prancheta.
-export default function MascoteEnupi() {
+export default function MascoteEsnupi() {
   const box = useRef<HTMLDivElement>(null);
   const lupaRef = useRef(false);
   const [lupa, setLupa] = useState(false);
@@ -358,7 +358,7 @@ export default function MascoteEnupi() {
           background: lupa ? "#201D39" : "#E58500",
         }}
       >
-        {lupa ? "Fechar recorte" : "Recorte"}
+        {lupa ? "Voltar ao normal" : "Ver o Esnupi de perto"}
       </button>
       {lupa && (
         <>

@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import GuestRoute from './components/GuestRoute'
-import MascoteEnupi from './components/MascoteEnupi'
+import MascoteEsnupi from './components/MascoteEsnupi'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppLayout from './layout/AppLayout'
 import DashboardPage from './pages/DashboardPage'
@@ -33,7 +33,7 @@ export default function App() {
           </Route>
         </Route>
       </Routes>
-      <MascoteEnupi />
+      <MascoteEsnupi />
     </>
   )
 }
