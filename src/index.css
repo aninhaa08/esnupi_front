@@ -1,27 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta do projeto */
-  --color-primary: #1c31a6;        /* azul royal: ações principais, links */
-  --color-primary-dark: #18358c;   /* azul marinho: header, sidebar, estados ativos */
-  --color-secondary: #1eb560;      /* verde: destaque, sucesso */
-  --color-secondary-soft: #a5e1bf; /* verde menta: fundos de destaque, badges */
-  --color-surface: #c9e7f2;        /* azul claro: fundo da página, áreas suaves */
+  /*
+   * Paleta oficial do Esnupi.
+   * Tons mais claros saem da opacidade das mesmas cores, como bg-light-purple/20.
+   */
+  --color-*: initial;
 
-  /* Derivadas da paleta (contraste e estados) */
-  --color-ink: #0b1640;            /* texto principal, escuro com tom azulado */
-  --color-secondary-dark: #137a3b; /* verde para texto e botões com texto branco */
-  --color-danger: #c62828;         /* erros e ações destrutivas */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --color-dark-purple: #1c31a6;  /* destaques, números, foco e links informativos */
+  --color-dark-green: #10773d;   /* ações principais e item ativo do menu (texto branco) */
+  --color-light-blue: #aadaeb;   /* fundos suaves */
+  --color-dark-blue: #18358c;    /* cor da logo; hover de ações azuis e bordas de campos */
+  --color-light-green: #a5e1bf;  /* fundos de sucesso e banho e tosa */
+  --color-light-purple: #bec8ff; /* bordas, fundo da área logada e cards informativos */
+
+  --color-warning-light: #fffbeb;
+  --color-warning-main: #feefcf;
+  --color-warning-dark: #f59e0b;
+
+  --color-danger-light: #fef2f2;
+  --color-danger-main: #fcdcdc;
+  --color-danger-dark: #ef4444;
 }
 
 @layer base {
   body {
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--color-white);
+    color: var(--color-black);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-dark-purple);
     outline-offset: 2px;
   }
 }
