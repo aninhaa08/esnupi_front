@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { UpcomingEvent } from '../types'
-import { describeDueDate, getUrgency, kindMeta, urgencyDot, urgencyText } from '../lib/upcoming'
+import { describeDueDate, getUrgency, kindMeta, urgencyBar, urgencyCard, urgencyDot, urgencyText } from '../lib/upcoming'
 import type { UrgencyStatus } from '../lib/upcoming'
 import { petTabPath } from '../pages/pet-detail/tabs'
 import Icon from './Icon'
@@ -29,7 +29,7 @@ const UpcomingEventItem = ({ event, variant = 'row', showPetName = false }: Upco
   const subtitle = [showPetName ? event.pet_name : null, kindLabel].filter(Boolean).join(' · ')
 
   if (variant === 'card') {
-    const cardColors = urgency === 'overdue' ? 'border-danger-main bg-danger-light' : meta.card
+    const cardColors = urgencyCard[urgency] ?? meta.card
     return (
       <Link
         to={to}
@@ -51,7 +51,7 @@ const UpcomingEventItem = ({ event, variant = 'row', showPetName = false }: Upco
 
   return (
     <Link to={to} className="flex items-center gap-4 px-4 py-3.5 transition hover:bg-light-purple/20 sm:px-5">
-      <span aria-hidden="true" className={`h-10 w-1 shrink-0 rounded-full ${urgency === 'overdue' ? 'bg-danger-dark' : meta.bar}`} />
+      <span aria-hidden="true" className={`h-10 w-1 shrink-0 rounded-full ${urgencyBar[urgency] ?? meta.bar}`} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-black">{event.title}</span>
         <span className="block truncate text-xs text-black/60">{subtitle}</span>

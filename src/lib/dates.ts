@@ -29,6 +29,12 @@ export function formatPetAge(birthDate: string | null, today: Date = new Date())
   return years === 1 ? '1 ano' : `${years} anos`
 }
 
+const pad = (value: number) => String(value).padStart(2, '0')
+
+/** Data local no formato do back e dos inputs de data: "2026-11-20". */
+export const toIsoDate = (date: Date = new Date()): string =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+
 /** "20/11/2026". */
 export const formatDate = (iso: string): string => parseIsoDate(iso).toLocaleDateString('pt-BR')
 

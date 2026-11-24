@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { UpcomingEvent } from '../types'
-import { daysUntil, formatDate, formatPetAge, parseIsoDate } from './dates'
+import { daysUntil, formatDate, formatPetAge, parseIsoDate, toIsoDate } from './dates'
 import { describeDueDate, getUrgency } from './upcoming'
 
 const today = new Date(2026, 10, 17, 15, 30) // 17/11/2026, à tarde
@@ -53,5 +53,12 @@ describe('próximos compromissos', () => {
     expect(describeDueDate(event('2026-11-17'), today)).toBe('Hoje')
     expect(describeDueDate(event('2026-11-18'), today)).toBe('Amanhã')
     expect(describeDueDate(event('2026-11-22'), today)).toBe('Em 5 dias')
+  })
+})
+
+describe('toIsoDate', () => {
+  it('usa a data local, com zero à esquerda', () => {
+    expect(toIsoDate(new Date(2026, 0, 5, 23, 50))).toBe('2026-01-05')
+    expect(toIsoDate(today)).toBe('2026-11-17')
   })
 })

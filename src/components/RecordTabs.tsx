@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { ApiError } from '../api/client';
 import { isoToLocalInput } from '../lib/utils';
 import Button from './Button';
@@ -17,6 +17,10 @@ export interface RecordField<T> {
   type?: 'text' | 'date' | 'datetime-local' | 'number';
   required?: boolean;
   options?: SelectOption[];
+  /** Limites do input (ex.: passo do número, data máxima). */
+  step?: string;
+  min?: string;
+  max?: string;
 }
 
 export type FormValues = Record<string, string>;
@@ -32,6 +36,12 @@ interface RecordTabsProps<T extends { id: number }> {
   getSubtitle?: (record: T) => string;
   onSave: (values: FormValues, record: T | null) => Promise<void>;
   onDelete?: (record: T) => Promise<void>;
+  /** Texto do botão de criar. Padrão: "Novo registro". */
+  newLabel?: string;
+  /** Valores iniciais do formulário de um registro novo (ex.: data de hoje). */
+  getNewValues?: () => FormValues;
+  /** Conteúdo extra entre o botão de criar e a lista (ex.: resumo e gráfico). */
+  children?: ReactNode;
 }
 
 const toFormValue = (value: unknown, type?: RecordField<unknown>['type']): string => {
@@ -72,6 +82,9 @@ const RecordTabs = <T extends { id: number }>({
   getSubtitle,
   onSave,
   onDelete,
+  newLabel = 'Novo registro',
+  getNewValues,
+  children,
 }: RecordTabsProps<T>) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<T | null>(null);
@@ -84,7 +97,7 @@ const RecordTabs = <T extends { id: number }>({
 
   const openModal = (record: T | null) => {
     setEditingRecord(record);
-    setFormValues(buildFormValues(record, fields));
+    setFormValues({ ...buildFormValues(record, fields), ...(record ? {} : getNewValues?.()) });
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -181,9 +194,11 @@ const RecordTabs = <T extends { id: number }>({
 
       <div className="flex justify-end">
         <Button onClick={() => openModal(null)} disabled={isLoading || isSaving}>
-          Novo registro
+          {newLabel}
         </Button>
       </div>
+
+      {children}
 
       <div>{renderList()}</div>
 
@@ -210,6 +225,9 @@ const RecordTabs = <T extends { id: number }>({
                 label={field.label}
                 type={field.type ?? 'text'}
                 required={field.required}
+                step={field.step}
+                min={field.min}
+                max={field.max}
                 value={formValues[field.name] ?? ''}
                 onChange={(event) => handleFieldChange(field.name, event.target.value)}
               />

@@ -93,3 +93,17 @@ export const urgencyDot: Partial<Record<UrgencyStatus, string>> = {
   overdue: 'bg-danger-dark',
   today: 'bg-warning-dark',
 }
+
+/**
+ * Atrasado fica vermelho e hoje fica amarelo, no lugar da cor do tipo de cuidado:
+ * cartão do painel de alertas (card) e barra lateral da lista do dashboard (bar).
+ */
+export const urgencyCard: Partial<Record<UrgencyStatus, string>> = {
+  overdue: 'border-danger-main bg-danger-light',
+  today: 'border-warning-dark/50 bg-warning-main',
+}
+
+export const urgencyBar: Partial<Record<UrgencyStatus, string>> = {
+  overdue: 'bg-danger-dark',
+  today: 'bg-warning-dark',
+}
