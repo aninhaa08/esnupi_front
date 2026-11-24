@@ -1,5 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
+import { useMatch } from 'react-router-dom'
+import MascoteBalao from './MascoteBalao'
 
 // O three.js só é baixado quando o mascote aparece de fato.
 const MascoteCena = lazy(() => import('./MascoteCena'))
@@ -8,8 +10,9 @@ const MascoteCena = lazy(() => import('./MascoteCena'))
 // a área se ajusta e, se não couber, o mascote não é carregado.
 const TELA_LARGA = '(min-width: 1280px)'
 
-/** Abaixo disso (px), em altura ou largura, o mascote não cabe e nem é carregado. */
-const AREA_MINIMA = 180
+/** Abaixo disso (px), o mascote e o balão não cabem e a cena nem é carregada. */
+const LARGURA_MINIMA = 180
+const ALTURA_MINIMA = 240
 
 const temMatchMedia = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
 
@@ -48,7 +51,7 @@ class SemMascoteSeFalhar extends Component<{ children: ReactNode }, { falhou: bo
 }
 
 /** Ocupa o espaço que o layout der e só carrega a cena se ela couber nele. */
-const AreaDoMascote = ({ className }: { className: string }) => {
+const AreaDoMascote = ({ className, escrevendo }: { className: string; escrevendo: boolean }) => {
   const area = useRef<HTMLDivElement>(null)
   const [cabe, setCabe] = useState(false)
 
@@ -56,7 +59,7 @@ const AreaDoMascote = ({ className }: { className: string }) => {
     const el = area.current
     if (!el) return
     const medir = new ResizeObserver(() => {
-      setCabe(el.clientWidth >= AREA_MINIMA && el.clientHeight >= AREA_MINIMA)
+      setCabe(el.clientWidth >= LARGURA_MINIMA && el.clientHeight >= ALTURA_MINIMA)
     })
     medir.observe(el)
     return () => medir.disconnect()
@@ -67,7 +70,7 @@ const AreaDoMascote = ({ className }: { className: string }) => {
       {cabe && (
         <SemMascoteSeFalhar>
           <Suspense fallback={null}>
-            <MascoteCena />
+            <MascoteCena escrevendo={escrevendo} balao={<MascoteBalao />} />
           </Suspense>
         </SemMascoteSeFalhar>
       )}
@@ -86,8 +89,11 @@ interface MascoteEsnupiProps {
  */
 const MascoteEsnupi = ({ className }: MascoteEsnupiProps) => {
   const mostrar = useSyncExternalStore(assinarTela, telaLarga, () => false)
+  // Na página de um pet (com as abas de registros), o mascote escreve na prancheta.
+  const paginaDoPet = useMatch('/pets/:petId')
+  const escrevendo = /^\d+$/.test(paginaDoPet?.params.petId ?? '')
   if (!mostrar || !temWebGL()) return null
-  return <AreaDoMascote className={className} />
+  return <AreaDoMascote className={className} escrevendo={escrevendo} />
 }
 
 export default MascoteEsnupi

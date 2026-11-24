@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import * as THREE from 'three'
 import { palette } from '../lib/colors'
 
@@ -7,16 +8,30 @@ const LUPA = 112
 
 const MENOS_MOVIMENTO = '(prefers-reduced-motion: reduce)'
 
+interface MascoteCenaProps {
+  /** Na página de um pet: tira a mão do bolso e escreve na prancheta. */
+  escrevendo?: boolean
+  /** Balão de fala, mostrado embaixo do mascote. */
+  balao?: ReactNode
+}
+
 /**
  * Cena 3D do Esnupi: beagle de jaleco, em pé. Carregada sob demanda pelo MascoteEsnupi.
- * Arraste para girar; clique para trocar o ângulo (corpo, rosto, peito, costas, prancheta).
+ * Arraste para girar; clique para trocar o ângulo (corpo, rosto, peito, costas, prancheta);
+ * com o mouse no focinho, ele mostra a língua.
  * Só desenha enquanto está visível, e fica parado para quem pediu menos movimento.
  */
-const MascoteCena = () => {
+const MascoteCena = ({ escrevendo = false, balao }: MascoteCenaProps) => {
   const box = useRef<HTMLDivElement>(null)
   const lupaRef = useRef(false)
+  const escrevendoRef = useRef(escrevendo)
   const redesenhar = useRef<() => void>(() => {})
   const [lupa, setLupa] = useState(false)
+
+  useEffect(() => {
+    escrevendoRef.current = escrevendo
+    redesenhar.current()
+  }, [escrevendo])
 
   useEffect(() => {
     const el = box.current
@@ -45,7 +60,7 @@ const MascoteCena = () => {
     scene.add(sun)
 
     // Cores do modelo (pelo, jaleco, objetos), não da interface.
-    const mat = (c: number, metal = 0) =>
+    const mat = (c: THREE.ColorRepresentation, metal = 0) =>
       new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 - metal * 0.5, metalness: metal })
     const CREME = mat(0xf3ebdc)
     const PRETO = mat(0x1b1b1f)
@@ -150,10 +165,6 @@ const MascoteCena = () => {
       esfera(0.3, JALECO, s * 0.82, 3.75, 0.05)
     })
 
-    // Braço direito (da tela): mão no bolso
-    membro(V(0.82, 3.75, 0.05), V(0.52, 2.7, cz(0.5, 2.7) + 0.06), 0.27, JALECO)
-    esfera(0.2, CREME, 0.5, 2.55, cz(0.5, 2.55) + 0.1)
-
     // Braço esquerdo (da tela): dobrado, segurando a prancheta pela borda
     prancheta.updateMatrix()
     lado.updateMatrix()
@@ -167,6 +178,43 @@ const MascoteCena = () => {
     membro(cotovelo, mao, 0.24, JALECO) // antebraço
     esfera(0.19, CREME, mao.x, mao.y, mao.z) // mão
     esfera(0.08, CREME, polegar.x, polegar.y, polegar.z) // polegar
+
+    // Braço direito (da tela): mão no bolso; na página de um pet, escreve na prancheta.
+    // As peças têm altura 1 e são esticadas a cada quadro entre dois pontos.
+    const ligar = (o: THREE.Object3D, a: THREE.Vector3, b: THREE.Vector3) => {
+      const d = b.clone().sub(a)
+      o.position.copy(a).add(b).multiplyScalar(0.5)
+      o.scale.set(1, d.length(), 1)
+      o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize())
+    }
+    const haste = (r: number, m: THREE.Material) => add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 20), m))
+    const ombroD = V(0.82, 3.75, 0.05)
+    const maoBolso = V(0.5, 2.55, cz(0.5, 2.55) + 0.1)
+    const cotoveloBolso = ombroD.clone().lerp(maoBolso, 0.5)
+    const cotoveloEscrita = V(0.62, 2.85, 1.0)
+    const bracoD = haste(0.27, JALECO)
+    const antebracoD = haste(0.27, JALECO)
+    const cotoveloD = esfera(0.27, JALECO, 0, 0, 0)
+    const maoD = esfera(0.2, CREME, 0, 0, 0)
+    const caneta = haste(0.05, mat(palette.darkPurple))
+    const cotoveloAtual = V(0, 0, 0)
+    const maoAtual = V(0, 0, 0)
+    let escrita = 0 // 0: mão no bolso; 1: escrevendo
+    const poseBracoDireito = (T: number) => {
+      // A ponta da caneta faz zigue-zague na folha, descendo linha a linha.
+      const u = -0.05 + Math.sin(T * 7) * 0.12
+      const v = 0.08 - ((T * 0.35) % 1) * 0.4
+      const ponta = noLado(u, v, 0.07)
+      const maoEscrita = noLado(u + 0.06, v - 0.1, 0.4)
+      cotoveloAtual.lerpVectors(cotoveloBolso, cotoveloEscrita, escrita)
+      maoAtual.lerpVectors(maoBolso, maoEscrita, escrita)
+      ligar(bracoD, ombroD, cotoveloAtual)
+      cotoveloD.position.copy(cotoveloAtual)
+      ligar(antebracoD, cotoveloAtual, maoAtual)
+      maoD.position.copy(maoAtual)
+      caneta.visible = escrita > 0.6
+      if (caneta.visible) ligar(caneta, maoAtual, ponta)
+    }
 
     // Etiqueta com o nome no verso da prancheta
     const etiqueta = document.createElement('canvas')
@@ -230,9 +278,12 @@ const MascoteCena = () => {
     cabeca.position.set(0, 5.3, 0.05)
     dog.add(cabeca)
     esfera(0.95, CREME, 0, 0, 0, 1, 1, 1, cabeca)
-    esfera(0.5, CREME, 0, -0.28, 0.78, 0.82, 0.7, 1.2, cabeca) // focinho
-    esfera(0.2, PRETO, 0, -0.06, 1.38, 1.1, 0.8, 0.9, cabeca) // nariz
-    esfera(0.16, ROSA, 0, -0.52, 1.05, 1, 0.4, 1.3, cabeca) // língua
+    const focinho = esfera(0.5, CREME, 0, -0.28, 0.78, 0.82, 0.7, 1.2, cabeca)
+    const nariz = esfera(0.2, PRETO, 0, -0.06, 1.38, 1.1, 0.8, 0.9, cabeca)
+    const lingua = esfera(0.16, ROSA, 0, -0.52, 1.05, 1, 0.4, 1.3, cabeca)
+    const partesDoFocinho = new Set<THREE.Object3D>([focinho, nariz, lingua])
+    let mouseNoFocinho = false
+    let linguaFora = 0 // 0: só a pontinha; 1: língua para fora
 
     const pupilas: THREE.Object3D[] = []
     ;[-1, 1].forEach((s) => {
@@ -274,10 +325,16 @@ const MascoteCena = () => {
       { p: V(0, 3.6, -5.5), l: V(0, 3.3, -0.4) }, // costas (coração)
       { p: V(-2.6, 3.1, 5.8), l: V(-0.45, 2.9, 1.3) }, // prancheta (verso, com o nome)
       { p: V(2.6, 3.4, 3.2), l: V(-0.45, 2.9, 1.4) }, // prancheta (folha, de lado)
+      // Fora do ciclo de cliques: por cima do ombro, vendo a folha enquanto ele escreve
+      { p: V(2.9, 5.0, 1.3), l: V(-0.2, 3.0, 1.2) },
     ]
-    let plano = 0
-    const pos = planos[0].p.clone()
-    const olhar = planos[0].l.clone()
+    const PLANOS_DO_CLIQUE = 6
+    const PLANO_INICIAL = 0
+    const PLANO_FOLHA = 6
+    let plano = escrevendoRef.current ? PLANO_FOLHA : PLANO_INICIAL
+    let escrevia = escrevendoRef.current
+    const pos = planos[plano].p.clone()
+    const olhar = planos[plano].l.clone()
 
     // Lupa: a janelinha mostra de perto o ponto para onde o ponteiro aponta
     const raio = new THREE.Raycaster()
@@ -301,11 +358,14 @@ const MascoteCena = () => {
     }
     redesenhar.current = agendar
 
-    const mirar = (e: PointerEvent) => {
+    const apontar = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect()
       ponteiro.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       raio.setFromCamera(ponteiro, camera)
-      const hit = raio.intersectObject(dog, true)[0]
+      return raio.intersectObject(dog, true)[0]
+    }
+    const mirar = (e: PointerEvent) => {
+      const hit = apontar(e)
       if (hit) {
         alvoLente.copy(hit.point)
         agendar()
@@ -323,26 +383,36 @@ const MascoteCena = () => {
       ultimoX = e.clientX
       cv.setPointerCapture(e.pointerId)
     }
+    const sobreFocinho = (valor: boolean) => {
+      if (valor === mouseNoFocinho) return
+      mouseNoFocinho = valor
+      agendar()
+    }
     const move = (e: PointerEvent) => {
       if (lupaRef.current) return mirar(e)
-      if (!arrastando) return
+      if (!arrastando) {
+        const hit = apontar(e)
+        return sobreFocinho(Boolean(hit && partesDoFocinho.has(hit.object)))
+      }
       giro += (e.clientX - ultimoX) * 0.01
       moveu += Math.abs(e.clientX - ultimoX)
       ultimoX = e.clientX
       agendar()
     }
     const up = () => {
-      if (arrastando && !lupaRef.current && moveu < 5) plano = (plano + 1) % planos.length
+      if (arrastando && !lupaRef.current && moveu < 5) plano = (plano + 1) % PLANOS_DO_CLIQUE
       arrastando = false
       agendar()
     }
     const cancel = () => {
       arrastando = false
     }
+    const leave = () => sobreFocinho(false)
     cv.addEventListener('pointerdown', down)
     cv.addEventListener('pointermove', move)
     cv.addEventListener('pointerup', up)
     cv.addEventListener('pointercancel', cancel)
+    cv.addEventListener('pointerleave', leave)
 
     const t0 = performance.now()
     function quadro() {
@@ -360,6 +430,20 @@ const MascoteCena = () => {
         o.rotation.z = (i === 0 ? -1 : 1) * (0.08 + Math.abs(olha) * 0.05) + Math.sin(T * 3 + i) * 0.03
       })
       rabo.rotation.y = Math.sin(T * 9) * 0.55 // rabinho balançando
+
+      // Sem animação, as poses mudam de uma vez.
+      const passo = animar ? 0.12 : 1
+      if (escrevendoRef.current !== escrevia) {
+        // Ao começar a escrever, a câmera vai para a folha; ao parar, volta ao corpo inteiro.
+        escrevia = escrevendoRef.current
+        plano = escrevia ? PLANO_FOLHA : PLANO_INICIAL
+      }
+      escrita += ((escrevia ? 1 : 0) - escrita) * passo
+      poseBracoDireito(T)
+      linguaFora += ((mouseNoFocinho ? 1 : 0) - linguaFora) * (animar ? 0.3 : 1)
+      // Para fora, a língua desce e fica comprida, pendurada na boca.
+      lingua.position.set(0, -0.52 - 0.24 * linguaFora, 1.05 + 0.12 * linguaFora)
+      lingua.scale.set(1 + 0.15 * linguaFora, 0.4 + 0.6 * linguaFora, 1.3 - 0.3 * linguaFora)
       pos.lerp(planos[plano].p, suave)
       olhar.lerp(planos[plano].l, suave)
       camera.position.copy(pos)
@@ -423,6 +507,7 @@ const MascoteCena = () => {
       cv.removeEventListener('pointermove', move)
       cv.removeEventListener('pointerup', up)
       cv.removeEventListener('pointercancel', cancel)
+      cv.removeEventListener('pointerleave', leave)
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()
@@ -442,14 +527,15 @@ const MascoteCena = () => {
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className="relative flex h-full w-full flex-col overflow-hidden">
       <div
         ref={box}
         role="img"
         aria-label="Esnupi, o mascote: um beagle de jaleco com estetoscópio e prancheta"
         title={lupa ? 'Esnupi: aponte para uma parte para ver de perto' : 'Esnupi: arraste para girar, clique para trocar o ângulo'}
-        className={`h-full w-full ${lupa ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`min-h-0 w-full flex-1 overflow-hidden ${lupa ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}
       />
+      {balao}
       <button
         type="button"
         onClick={alternarLupa}
